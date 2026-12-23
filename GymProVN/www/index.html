@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#EA580C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GymPro VN" />
+  <meta name="description" content="GymPro VN - Giáo trình tập gym tại nhà & phòng gym từ cơ bản đến nâng cao có video hướng dẫn, tính chỉ số sức khỏe, calo và bảng calo thực phẩm phân loại." />
+  <title>GymPro VN — Giáo Trình Tập Gym & Dinh Dưỡng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark">GP</div>
+        <div class="brand-text">
+          <h1>GymPro VN</h1>
+          <span id="headerSubtitle">Giáo trình tập luyện &amp; dinh dưỡng</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeToggleBtn" aria-label="Đổi giao diện sáng tối" title="Sáng / Tối">
+          <svg id="themeIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== TAB 1: GIÁO TRÌNH TẬP LUYỆN ==================== -->
+      <section id="tab-workouts" class="tab-panel active" aria-label="Giáo trình tập luyện">
+        <!-- Environment Toggle: Home vs Gym -->
+        <div class="segmented" role="tablist" aria-label="Địa điểm tập luyện">
+          <button class="seg-btn active" data-env="home" id="envHomeBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+            Tại nhà
+          </button>
+          <button class="seg-btn" data-env="gym" id="envGymBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 9.5v5"/><path d="M21 9.5v5"/><path d="M6.5 12h11"/></svg>
+            Phòng Gym
+          </button>
+        </div>
+
+        <!-- Structured Weekly Curriculums -->
+        <div class="section-head">
+          <h2 class="section-title">Lộ trình giáo trình mẫu</h2>
+          <span class="section-meta" id="programCountLabel">3 giáo trình</span>
+        </div>
+        <div class="program-strip" id="programStrip"></div>
+
+        <!-- Gym Intermediate & Advanced Coaching Guide (shown in Gym tab) -->
+        <div id="gymGuideSection" style="display:none;"></div>
+
+        <!-- Level Filter -->
+        <div class="section-head">
+          <h2 class="section-title">Thư viện bài tập có Video</h2>
+          <span class="section-meta" id="exerciseCountLabel">0 bài tập</span>
+        </div>
+
+        <div class="chip-row" id="levelFilterRow">
+          <button class="chip active" data-level="all">Tất cả cấp độ</button>
+          <button class="chip level-beginner" data-level="beginner">Cơ bản</button>
+          <button class="chip level-intermediate" data-level="intermediate">Trung cấp</button>
+          <button class="chip level-advanced" data-level="advanced">Nâng cao</button>
+        </div>
+
+        <!-- Muscle Group Filter -->
+        <div class="chip-row" id="muscleFilterRow">
+          <button class="chip active" data-muscle="all">Mọi nhóm cơ</button>
+          <button class="chip" data-muscle="chest">Ngực</button>
+          <button class="chip" data-muscle="back">Lưng &amp; Xô</button>
+          <button class="chip" data-muscle="legs">Chân &amp; Mông</button>
+          <button class="chip" data-muscle="shoulders">Vai</button>
+          <button class="chip" data-muscle="arms">Tay</button>
+          <button class="chip" data-muscle="core">Bụng &amp; Cardio</button>
+        </div>
+
+        <!-- Exercise List -->
+        <div class="exercise-list" id="exerciseList"></div>
+      </section>
+
+      <!-- ==================== TAB 2: TÍNH CALO & CHỈ SỐ SỨC KHOẺ ==================== -->
+      <section id="tab-health" class="tab-panel" aria-label="Tính calo và chỉ số sức khoẻ">
+        <div class="card">
+          <div class="card-title">
+            <span>Thông số cơ thể của bạn</span>
+            <span class="badge badge-accent">Tự động lưu</span>
+          </div>
+          <form id="healthForm" class="form-grid" onsubmit="return false;">
+            <div class="form-field">
+              <label for="hGender">Giới tính</label>
+              <select id="hGender" class="select">
+                <option value="male">Nam</option>
+                <option value="female">Nữ</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="hAge">Tuổi</label>
+              <input id="hAge" class="input" type="number" min="12" max="90" value="25" />
+            </div>
+            <div class="form-field">
+              <label for="hHeight">Chiều cao (cm)</label>
+              <input id="hHeight" class="input" type="number" min="120" max="230" value="170" />
+            </div>
+            <div class="form-field">
+              <label for="hWeight">Cân nặng (kg)</label>
+              <input id="hWeight" class="input" type="number" step="0.1" min="30" max="200" value="65" />
+            </div>
+            <div class="form-field full">
+              <label for="hActivity">Mức độ vận động hàng tuần</label>
+              <select id="hActivity" class="select">
+                <option value="1.2">Ít vận động (văn phòng, ít tập)</option>
+                <option value="1.375">Nhẹ nhàng (tập 1 - 3 buổi/tuần)</option>
+                <option value="1.55" selected>Vừa phải (tập 3 - 5 buổi/tuần)</option>
+                <option value="1.725">Năng động (tập 6 - 7 buổi/tuần)</option>
+                <option value="1.9">Rất nặng (vận động viên / lao động nặng)</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <label for="hGoal">Mục tiêu thể hình</label>
+              <select id="hGoal" class="select">
+                <option value="cut_fast">Giảm mỡ nhanh (-500 kcal/ngày)</option>
+                <option value="cut">Giảm mỡ an toàn (-350 kcal/ngày)</option>
+                <option value="maintain" selected>Giữ cân &amp; Săn chắc (0 kcal)</option>
+                <option value="lean_bulk">Tăng cơ nạc (+250 kcal/ngày)</option>
+                <option value="bulk">Tăng cân &amp; Tăng cơ (+450 kcal/ngày)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="hWaist">Vòng eo (cm - tùy chọn)</label>
+              <input id="hWaist" class="input" type="number" step="0.5" min="45" max="160" placeholder="VD: 78" />
+            </div>
+            <div class="form-field">
+              <label for="hNeck">Vòng cổ (cm - tùy chọn)</label>
+              <input id="hNeck" class="input" type="number" step="0.5" min="25" max="60" placeholder="VD: 37" />
+            </div>
+            <div class="form-field full" id="hipFieldWrap" style="display:none;">
+              <label for="hHip">Vòng mông (cm - dành cho Nữ để tính % mỡ)</label>
+              <input id="hHip" class="input" type="number" step="0.5" min="60" max="160" placeholder="VD: 92" />
+            </div>
+          </form>
+        </div>
+
+        <!-- BMI Card -->
+        <div class="card">
+          <div class="bmi-header">
+            <div>
+              <div class="metric-label">Chỉ số khối cơ thể (BMI - Chuẩn Châu Á WHO)</div>
+              <div class="bmi-number" id="resBmi">22.5</div>
+            </div>
+            <span class="badge badge-beginner" id="resBmiBadge">Bình thường</span>
+          </div>
+          <div class="bmi-bar-wrap">
+            <div class="bmi-bar">
+              <div class="bmi-seg-1"></div>
+              <div class="bmi-seg-2"></div>
+              <div class="bmi-seg-3"></div>
+              <div class="bmi-seg-4"></div>
+              <div class="bmi-seg-5"></div>
+            </div>
+            <div class="bmi-pointer" id="bmiPointer" style="left: 42%;"></div>
+          </div>
+          <div class="bmi-scale">
+            <span>&lt;18.5 Gầy</span>
+            <span>18.5-22.9 Chuẩn</span>
+            <span>23-24.9 Thừa cân</span>
+            <span>25+ Béo phì</span>
+          </div>
+        </div>
+
+        <!-- Key Metrics Grid -->
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-label">BMR (Trao đổi chất cơ bản)</div>
+            <div class="metric-val" id="resBmr">1,600 <small>kcal</small></div>
+            <div class="metric-desc">Năng lượng tối thiểu khi nghỉ</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">TDEE (Tiêu thụ mỗi ngày)</div>
+            <div class="metric-val" id="resTdee">2,480 <small>kcal</small></div>
+            <div class="metric-desc">Mức calo giữ nguyên cân nặng</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Mục tiêu Calo / ngày</div>
+            <div class="metric-val" style="color:var(--accent);" id="resTargetCal">2,480 <small>kcal</small></div>
+            <div class="metric-desc" id="resGoalDesc">Duy trì cân nặng hiện tại</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Cân nặng lý tưởng</div>
+            <div class="metric-val" id="resIbw">63.5 <small>kg</small></div>
+            <div class="metric-desc" id="resHealthyRange">Khoảng đẹp: 53 - 66 kg</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Nước khuyến nghị</div>
+            <div class="metric-val" style="color:var(--info);" id="resWater">2.6 <small>lít</small></div>
+            <div class="metric-desc" id="resWaterCups">Khoảng 10 ly (250ml)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Tỷ lệ mỡ ước tính</div>
+            <div class="metric-val" id="resBodyFat">— <small>%</small></div>
+            <div class="metric-desc" id="resBodyFatDesc">Nhập vòng eo &amp; cổ để tính</div>
+          </div>
+        </div>
+
+        <!-- Macro Recommendation Card -->
+        <div class="card">
+          <div class="card-title">
+            <span>Phân bổ Dinh dưỡng (Macro / ngày)</span>
+            <span class="section-meta" id="macroRatioLabel">30% P · 45% C · 25% F</span>
+          </div>
+          <div class="macro-stacked" id="macroBar">
+            <div class="macro-p" style="width:30%"></div>
+            <div class="macro-c" style="width:45%"></div>
+            <div class="macro-f" style="width:25%"></div>
+          </div>
+          <div class="macro-legend">
+            <div class="macro-item">
+              <span><i class="macro-dot" style="background:#DC2626"></i>Đạm (Protein)</span>
+              <strong id="resProt">165g</strong>
+              <span id="resProtKcal">660 kcal</span>
+            </div>
+            <div class="macro-item">
+              <span><i class="macro-dot" style="background:#D97706"></i>Tinh bột (Carb)</span>
+              <strong id="resCarb">248g</strong>
+              <span id="resCarbKcal">992 kcal</span>
+            </div>
+            <div class="macro-item">
+              <span><i class="macro-dot" style="background:#0284C7"></i>Béo (Fat)</span>
+              <strong id="resFat">62g</strong>
+              <span id="resFatKcal">558 kcal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Heart Rate Zones -->
+        <div class="card">
+          <div class="card-title">
+            <span>Vùng nhịp tim tập luyện tối ưu</span>
+            <span class="section-meta" id="resMaxHr">Tối đa: 195 bpm</span>
+          </div>
+          <div class="d-stat-row" style="margin-bottom:7px;">
+            <span>Vùng đốt mỡ bền bỉ (60% - 70%)</span>
+            <strong style="color:var(--health);" id="resFatBurnHr">117 - 137 bpm</strong>
+          </div>
+          <div class="d-stat-row">
+            <span>Vùng Cardio / HIIT (70% - 85%)</span>
+            <strong style="color:var(--accent);" id="resCardioHr">137 - 166 bpm</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: THỰC PHẨM & PHÂN LOẠI CALO ==================== -->
+      <section id="tab-foods" class="tab-panel" aria-label="Bảng calo thực phẩm phân loại">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="foodSearchInput" type="search" placeholder="Tìm thực phẩm (VD: ức gà, phở, cơm, chuối...)" />
+        </div>
+
+        <!-- Food Categories -->
+        <div class="chip-row" id="foodCategoryRow"></div>
+
+        <div class="sort-row">
+          <span class="section-meta" id="foodCountLabel">0 thực phẩm</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="foodSortSelect" class="select" style="height:34px; font-size:12.5px; width:auto; padding:0 10px;">
+              <option value="default">Mặc định</option>
+              <option value="kcal_asc">Calo: Thấp → Cao</option>
+              <option value="kcal_desc">Calo: Cao → Thấp</option>
+              <option value="prot_desc">Nhiều Đạm nhất</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" id="openCustomFoodBtn">+ Tự thêm</button>
+          </div>
+        </div>
+
+        <div class="food-list" id="foodList"></div>
+      </section>
+
+      <!-- ==================== TAB 4: NHẬT KÝ HÔM NAY ==================== -->
+      <section id="tab-diary" class="tab-panel" aria-label="Nhật ký calo và tập luyện hôm nay">
+        <!-- Calorie Summary Ring -->
+        <div class="card">
+          <div class="card-title">
+            <span>Tổng quan Calo hôm nay</span>
+            <span class="section-meta" id="todayDateLabel"></span>
+          </div>
+          <div class="diary-hero">
+            <div class="ring-wrap">
+              <svg width="122" height="122" viewBox="0 0 122 122">
+                <circle cx="61" cy="61" r="50" fill="none" stroke="var(--surface-subtle)" stroke-width="11" />
+                <circle id="calRingCircle" cx="61" cy="61" r="50" fill="none" stroke="var(--accent)" stroke-width="11"
+                  stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"
+                  transform="rotate(-90 61 61)" style="transition: stroke-dashoffset 0.45s ease, stroke 0.2s ease;" />
+              </svg>
+              <div class="ring-center">
+                <strong id="diaryRemaining">2,480</strong>
+                <span id="diaryRemainingLabel">kcal còn lại</span>
+              </div>
+            </div>
+            <div class="diary-stats">
+              <div class="d-stat-row">
+                <span>Mục tiêu</span>
+                <strong id="diaryTarget">2,480 kcal</strong>
+              </div>
+              <div class="d-stat-row">
+                <span>Đã nạp (Ăn uống)</span>
+                <strong style="color:var(--accent);" id="diaryEaten">0 kcal</strong>
+              </div>
+              <div class="d-stat-row">
+                <span>Đốt cháy (Tập luyện)</span>
+                <strong style="color:var(--health);" id="diaryBurned">0 kcal</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-row">
+            <div class="p-bar-box">
+              <label><span>Đạm</span><span id="dProtText">0/165g</span></label>
+              <div class="p-track"><div id="dProtFill" class="p-fill macro-p" style="width:0%"></div></div>
+            </div>
+            <div class="p-bar-box">
+              <label><span>Carb</span><span id="dCarbText">0/248g</span></label>
+              <div class="p-track"><div id="dCarbFill" class="p-fill macro-c" style="width:0%"></div></div>
+            </div>
+            <div class="p-bar-box">
+              <label><span>Béo</span><span id="dFatText">0/62g</span></label>
+              <div class="p-track"><div id="dFatFill" class="p-fill macro-f" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Water Tracker -->
+        <div class="card">
+          <div class="water-row">
+            <div>
+              <strong style="font-size:14.5px;">Uống nước hôm nay</strong>
+              <div style="font-size:12px; color:var(--ink-muted);" id="waterStatusLabel">0 / 2.5 lít (0 ly 250ml)</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-secondary btn-sm" id="waterMinusBtn">-1</button>
+              <button class="btn btn-primary btn-sm" id="waterPlusBtn" style="width:auto; background:var(--info);">+250ml</button>
+            </div>
+          </div>
+          <div class="water-cups" id="waterCups"></div>
+        </div>
+
+        <!-- Meals Logged Today -->
+        <div class="section-head">
+          <h2 class="section-title">Thực đơn đã ghi nhận</h2>
+          <button class="btn btn-secondary btn-sm" id="quickAddFoodBtn">+ Thêm món</button>
+        </div>
+        <div id="diaryMealsContainer"></div>
+
+        <!-- Workouts Done Today -->
+        <div class="section-head">
+          <h2 class="section-title">Bài tập hoàn thành hôm nay</h2>
+          <span class="section-meta" id="doneWorkoutCount">0 bài</span>
+        </div>
+        <div id="diaryWorkoutsContainer"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+      <button class="nav-item active" data-tab="workouts" id="navWorkouts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 9.5v5"/><path d="M21 9.5v5"/><path d="M6.5 12h11"/></svg>
+        <span>Giáo trình</span>
+      </button>
+      <button class="nav-item" data-tab="health" id="navHealth">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span>Sức khoẻ</span>
+      </button>
+      <button class="nav-item" data-tab="foods" id="navFoods">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        <span>Thực phẩm</span>
+      </button>
+      <button class="nav-item" data-tab="diary" id="navDiary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+        <span>Nhật ký</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: EXERCISE DETAIL & VIDEO ==================== -->
+  <div class="modal-backdrop" id="exerciseModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <div>
+          <h2 id="mExTitle">Tên bài tập</h2>
+          <div style="font-size:12px; color:var(--ink-muted);" id="mExEn">English Name</div>
+        </div>
+        <button class="icon-btn" id="closeExerciseModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="sheet-body" id="exerciseModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PROGRAM SCHEDULE ==================== -->
+  <div class="modal-backdrop" id="programModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <div>
+          <h2 id="mProgTitle">Giáo trình</h2>
+          <div style="font-size:12px; color:var(--ink-muted);" id="mProgSub"></div>
+        </div>
+        <button class="icon-btn" id="closeProgramModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="sheet-body" id="programModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LOG FOOD PORTION ==================== -->
+  <div class="modal-backdrop" id="foodLogModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <h2 id="mFoodTitle">Thêm vào nhật ký</h2>
+        <button class="icon-btn" id="closeFoodLogModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="sheet-body" id="foodLogModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD CUSTOM FOOD ==================== -->
+  <div class="modal-backdrop" id="customFoodModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <h2>Thêm thực phẩm riêng</h2>
+        <button class="icon-btn" id="closeCustomFoodModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="sheet-body">
+        <form id="customFoodForm" class="form-grid">
+          <div class="form-field full">
+            <label for="cfName">Tên món ăn / thực phẩm *</label>
+            <input id="cfName" class="input" required placeholder="VD: Bánh cuốn chả lụa" />
+          </div>
+          <div class="form-field">
+            <label for="cfCategory">Phân loại</label>
+            <select id="cfCategory" class="select">
+              <option value="protein">Đạm &amp; Thịt cá</option>
+              <option value="carb" selected>Tinh bột &amp; Món Việt</option>
+              <option value="veggie">Rau củ</option>
+              <option value="fruit">Trái cây</option>
+              <option value="fat">Chất béo tốt &amp; Hạt</option>
+              <option value="dairy">Sữa &amp; Đồ uống</option>
+              <option value="snack">Ăn vặt &amp; Nhanh</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="cfUnit">Khẩu phần *</label>
+            <input id="cfUnit" class="input" required value="1 phần" />
+          </div>
+          <div class="form-field">
+            <label for="cfKcal">Calo (kcal) *</label>
+            <input id="cfKcal" class="input" type="number" min="0" required placeholder="350" />
+          </div>
+          <div class="form-field">
+            <label for="cfProt">Đạm / Protein (g)</label>
+            <input id="cfProt" class="input" type="number" step="0.1" min="0" value="0" />
+          </div>
+          <div class="form-field">
+            <label for="cfCarb">Tinh bột / Carb (g)</label>
+            <input id="cfCarb" class="input" type="number" step="0.1" min="0" value="0" />
+          </div>
+          <div class="form-field">
+            <label for="cfFat">Chất béo / Fat (g)</label>
+            <input id="cfFat" class="input" type="number" step="0.1" min="0" value="0" />
+          </div>
+          <div class="form-field full" style="margin-top:6px;">
+            <button type="submit" class="btn btn-primary">Lưu thực phẩm mới</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastEl"></div>
+
+  <script src="data-exercises.js"></script>
+  <script src="data-foods.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
