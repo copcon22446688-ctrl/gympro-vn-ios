@@ -333,6 +333,9 @@
     list.innerHTML = filtered.map(ex => {
       const done = todayDone.has(ex.id);
       const thumbUrl = `https://img.youtube.com/vi/${ex.videoId}/hqdefault.jpg`;
+      const primaryShort = ex.muscleBreakdown && ex.muscleBreakdown.primary
+        ? ex.muscleBreakdown.primary.map(m => m.replace(/\s*\([^)]*\)/g, '')).join(', ')
+        : ex.muscleLabel;
       return `
         <article class="exercise-card" data-ex-id="${ex.id}">
           <div class="ex-thumb">
@@ -347,7 +350,8 @@
           </div>
           <div class="ex-info">
             <h3 class="ex-title">${escapeHtml(ex.name)}</h3>
-            <div class="ex-sub">${escapeHtml(ex.muscleLabel)} · ${escapeHtml(ex.equipment)}</div>
+            <div class="ex-target-line">Cơ chính: ${escapeHtml(primaryShort)}</div>
+            <div class="ex-sub">${escapeHtml(ex.equipment)}</div>
             <div class="ex-tags">
               <span class="badge badge-${ex.level}">${LEVEL_LABELS[ex.level]}</span>
               <span class="ex-stat">${ex.sets} hiệp × ${escapeHtml(ex.reps)}</span>
@@ -420,6 +424,7 @@
     const todayDone = getTodayDiary().workouts.some(w => w.id === ex.id);
     const ytUrl = `https://www.youtube.com/watch?v=${ex.videoId}`;
     const thumbUrl = `https://img.youtube.com/vi/${ex.videoId}/hqdefault.jpg`;
+    const mb = ex.muscleBreakdown;
 
     const body = document.getElementById('exerciseModalBody');
     body.innerHTML = `
@@ -442,12 +447,30 @@
 
       <div class="ex-tags" style="margin-bottom:14px;">
         <span class="badge badge-${ex.level}">${LEVEL_LABELS[ex.level]}</span>
-        <span class="ex-stat">🎯 ${escapeHtml(ex.muscleLabel)}</span>
         <span class="ex-stat">🔁 ${ex.sets} hiệp × ${escapeHtml(ex.reps)}</span>
         <span class="ex-stat">🔥 ~${ex.calories} kcal</span>
         ${ex.tempo ? `<span class="ex-stat">⏱ Tempo ${escapeHtml(ex.tempo)}</span>` : ''}
         ${ex.rpe ? `<span class="ex-stat">⚡ ${escapeHtml(ex.rpe)}</span>` : ''}
       </div>
+
+      ${mb ? `
+        <div class="muscle-card" id="muscleBreakdownBox">
+          <div class="muscle-card-title">🎯 Phân tích nhóm cơ tác động</div>
+          <div class="muscle-group-row">
+            <span class="muscle-group-label">Nhóm cơ chính (Vào lực nhiều nhất)</span>
+            <div class="muscle-pills">
+              ${mb.primary.map(m => `<span class="m-pill-primary">${escapeHtml(m)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="muscle-group-row" style="margin-bottom:0;">
+            <span class="muscle-group-label">Nhóm cơ phụ &amp; ổn định (Hỗ trợ)</span>
+            <div class="muscle-pills">
+              ${mb.secondary.map(m => `<span class="m-pill-secondary">${escapeHtml(m)}</span>`).join('')}
+            </div>
+          </div>
+          <p class="muscle-role"><strong>Cơ chế tác động:</strong> ${escapeHtml(mb.role)}</p>
+        </div>
+      ` : ''}
 
       <h3 style="margin:0 0 10px; font-size:14.5px;">Hướng dẫn kỹ thuật từng bước</h3>
       <ol class="step-list">
