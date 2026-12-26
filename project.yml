@@ -13,20 +13,20 @@ targets:
       - path: GymProVN
         excludes:
           - "www/**"
+          - "Info.plist"
       - path: GymProVN/www
         type: folder
         buildPhase: resources
-    info:
-      path: GymProVN/Info.plist
     settings:
       base:
+        INFOPLIST_FILE: GymProVN/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
         PRODUCT_BUNDLE_IDENTIFIER: vn.gympro.app
         PRODUCT_NAME: GymProVN
-        MARKETING_VERSION: "1.2.0"
-        CURRENT_PROJECT_VERSION: "3"
+        MARKETING_VERSION: "1.2.1"
+        CURRENT_PROJECT_VERSION: "4"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         IPHONEOS_DEPLOYMENT_TARGET: "13.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        GENERATE_INFOPLIST_FILE: NO
         ENABLE_BITCODE: NO

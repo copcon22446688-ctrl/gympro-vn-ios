@@ -1,5 +1,6 @@
 import UIKit
 import WebKit
+import SafariServices
 
 final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
 
@@ -15,7 +16,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 0.957, green: 0.961, blue: 0.969, alpha: 1.0) // #F4F5F7
+        view.backgroundColor = UIColor.white
 
         let contentController = WKUserContentController()
         contentController.add(self, name: "iosBridge")
@@ -38,9 +39,10 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
         wv.scrollView.contentInsetAdjustmentBehavior = .never
         self.webView = wv
 
+        // Pin edge-to-edge full screen; CSS env(safe-area-inset-top/bottom) handles Notch, Dynamic Island & Home Indicator
         view.addSubview(wv)
         NSLayoutConstraint.activate([
-            wv.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            wv.topAnchor.constraint(equalTo: view.topAnchor),
             wv.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             wv.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             wv.trailingAnchor.constraint(equalTo: view.trailingAnchor)
@@ -53,15 +55,12 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
         guard let htmlUrl = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "www"),
               var html = try? String(contentsOf: htmlUrl, encoding: .utf8) else {
             webView.loadHTMLString(
-                "<html><body style='font-family:-apple-system;padding:32px'><h2>Khong the tai du lieu GymPro VN</h2></body></html>",
+                "<html><body style='font-family:-apple-system;padding:64px 24px'><h2>Khong the tai du lieu GymPro VN</h2></body></html>",
                 baseURL: nil
             )
             return
         }
 
-        // Inline local CSS & JS while using a stable HTTPS baseURL so:
-        // 1) localStorage persists permanently across iOS launches & updates
-        // 2) YouTube embedded tutorials receive a valid HTTPS Referer header
         if let cssUrl = Bundle.main.url(forResource: "styles", withExtension: "css", subdirectory: "www"),
            let css = try? String(contentsOf: cssUrl, encoding: .utf8) {
             html = html.replacingOccurrences(
@@ -84,6 +83,42 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
         webView.loadHTMLString(html, baseURL: URL(string: "https://gympro.vn/"))
     }
 
+    private func presentInAppVideo(videoId: String, fallbackUrl: String?) {
+        let targetStr = !videoId.isEmpty
+            ? "https://m.youtube.com/watch?v=\(videoId)"
+            : (fallbackUrl ?? "")
+        guard let url = URL(string: targetStr) else { return }
+
+        let sfConfig = SFSafariViewController.Configuration()
+        sfConfig.entersReaderIfAvailable = false
+        sfConfig.barCollapsingEnabled = true
+
+        let safariVC = SFSafariViewController(url: url, configuration: sfConfig)
+        safariVC.preferredBarTintColor = isDarkMode
+            ? UIColor(red: 0.086, green: 0.102, blue: 0.125, alpha: 1.0)
+            : UIColor.white
+        safariVC.preferredControlTintColor = UIColor(red: 0.918, green: 0.345, blue: 0.047, alpha: 1.0)
+        safariVC.dismissButtonStyle = .close
+        safariVC.modalPresentationStyle = .fullScreen
+        present(safariVC, animated: true, completion: nil)
+    }
+
+    private func openExternal(_ urlStr: String) {
+        // If it's a YouTube watch link, prefer opening the native YouTube app if installed
+        if let comps = URLComponents(string: urlStr),
+           let host = comps.host,
+           host.contains("youtube.com"),
+           let vid = comps.queryItems?.first(where: { $0.name == "v" })?.value,
+           let appUrl = URL(string: "youtube://watch?v=\(vid)"),
+           UIApplication.shared.canOpenURL(appUrl) {
+            UIApplication.shared.open(appUrl, options: [:], completionHandler: nil)
+            return
+        }
+        if let url = URL(string: urlStr) {
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        }
+    }
+
     // MARK: - WKScriptMessageHandler
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.name == "iosBridge",
@@ -91,9 +126,13 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
               let action = body["action"] as? String else { return }
 
         switch action {
+        case "playVideo":
+            let videoId = (body["videoId"] as? String) ?? ""
+            let fallbackUrl = body["url"] as? String
+            presentInAppVideo(videoId: videoId, fallbackUrl: fallbackUrl)
         case "openExternalUrl":
-            if let urlStr = body["url"] as? String, let url = URL(string: urlStr) {
-                UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            if let urlStr = body["url"] as? String {
+                openExternal(urlStr)
             }
         case "vibrate":
             let generator = UIImpactFeedbackGenerator(style: .medium)
@@ -103,7 +142,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
             let theme = (body["theme"] as? String) ?? "light"
             isDarkMode = (theme == "dark")
             view.backgroundColor = isDarkMode
-                ? UIColor(red: 0.086, green: 0.102, blue: 0.125, alpha: 1.0) // #161A20
+                ? UIColor(red: 0.086, green: 0.102, blue: 0.125, alpha: 1.0)
                 : UIColor.white
             setNeedsStatusBarAppearanceUpdate()
         default:
@@ -121,21 +160,8 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
             decisionHandler(.allow)
             return
         }
-        let host = url.host ?? ""
-        if host == "gympro.vn"
-            || host.hasSuffix("youtube.com")
-            || host.hasSuffix("youtube-nocookie.com")
-            || host.hasSuffix("youtu.be")
-            || host.hasSuffix("googlevideo.com")
-            || host.hasSuffix("ytimg.com")
-            || host.hasSuffix("fonts.googleapis.com")
-            || host.hasSuffix("fonts.gstatic.com")
-            || url.scheme == "about" {
-            decisionHandler(.allow)
-            return
-        }
         if navigationAction.navigationType == .linkActivated {
-            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            openExternal(url.absoluteString)
             decisionHandler(.cancel)
             return
         }
@@ -150,7 +176,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
         if let url = navigationAction.request.url {
-            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            openExternal(url.absoluteString)
         }
         return nil
     }

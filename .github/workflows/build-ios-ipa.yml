@@ -39,17 +39,22 @@ jobs:
             ONLY_ACTIVE_ARCH=NO \
             build
 
-      - name: Package IPA (Compatible with AltStore / SideStore / Sideloadly / TrollStore / ESign)
+      - name: Verify Fullscreen Info.plist & Package IPA
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/GymProVN.app Payload/
-          zip -r -9 GymPro-VN-v1.2.0-ios.ipa Payload
-          ls -lh GymPro-VN-v1.2.0-ios.ipa
+          echo "=== VERIFY COMPILED Info.plist ==="
+          plutil -p Payload/GymProVN.app/Info.plist
+          plutil -p Payload/GymProVN.app/Info.plist | grep -q "UILaunchStoryboardName"
+          plutil -p Payload/GymProVN.app/Info.plist | grep -q "UISupportedInterfaceOrientations"
+          plutil -p Payload/GymProVN.app/Info.plist | grep -q "NSAppTransportSecurity"
+          zip -r -9 GymPro-VN-v1.2.1-ios.ipa Payload
+          ls -lh GymPro-VN-v1.2.1-ios.ipa
           file Payload/GymProVN.app/GymProVN
 
-      - name: Upload GymPro-VN-v1.2.0-ios.ipa Artifact
+      - name: Upload GymPro-VN-v1.2.1-ios.ipa Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GymPro-VN-v1.2.0-ios-ipa
-          path: GymPro-VN-v1.2.0-ios.ipa
+          name: GymPro-VN-v1.2.1-ios-ipa
+          path: GymPro-VN-v1.2.1-ios.ipa
           retention-days: 30

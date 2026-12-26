@@ -508,8 +508,12 @@
       </div>
     `;
 
-    // Lazy embed YouTube iframe on tap
+    // On iOS native app, open built-in SFSafariViewController for 100% reliable YouTube playback (no WKWebView Error 153);
+    // on Android/Web, lazy embed YouTube iframe inline.
     document.getElementById('videoCoverBtn').addEventListener('click', () => {
+      if (postIosMessage({ action: 'playVideo', videoId: ex.videoId, url: ytUrl, title: ex.name })) {
+        return;
+      }
       const box = document.getElementById('videoBoxContainer');
       const embedUrl = `https://www.youtube.com/embed/${ex.videoId}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
       box.innerHTML = `<iframe src="${embedUrl}" title="${escapeHtml(ex.name)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
